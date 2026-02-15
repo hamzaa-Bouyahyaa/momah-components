@@ -45,8 +45,8 @@ function DirectivesCard({
     if (!ctx) return;
 
     const dpr = window.devicePixelRatio || 1;
-    const displayW = 180;
-    const displayH = 150;
+    const displayW = 80;
+    const displayH = 100;
     canvas.width = displayW * dpr;
     canvas.height = displayH * dpr;
     canvas.style.width = `${displayW}px`;
@@ -58,10 +58,12 @@ function DirectivesCard({
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#EDEFF1";
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(w, 0);
-    ctx.bezierCurveTo(w * 0.85, h * 0.1, w * 0.7, h * 0.55, w * 0.35, h * 0.7);
-    ctx.bezierCurveTo(w * 0.15, h * 0.8, 0, h * 0.95, 0, h);
+    ctx.moveTo(0, h);
+    ctx.bezierCurveTo(0, h * 0.95, w * 0.1, h * 0.78, w * 0.35, h * 0.75);
+    ctx.bezierCurveTo(w * 0.8, h * 0.7, w * 0.95, h * 0.3, w, 0);
+    ctx.lineTo(w * 0.15, 0);
+    ctx.quadraticCurveTo(0, 0, 0, h * 0.1);
+    ctx.lineTo(0, h);
     ctx.closePath();
     ctx.fill();
   }, []);
@@ -104,55 +106,55 @@ function DirectivesCard({
       />
 
       {/* Header */}
-        <div className="flex items-center gap-3 px-6 pt-8 pb-2">
-          {icon}
-          <h2 className="text-xl font-bold text-foreground">{title}</h2>
-          <span className="text-4xl font-black text-foreground">{count}</span>
-        </div>
-        <p className="px-6 pb-6 text-sm text-muted-foreground">{subtitle}</p>
+      <div className="flex items-center gap-3 px-6 pt-8 pb-2">
+        {icon}
+        <h2 className="text-xl font-bold text-foreground">{title}</h2>
+        <span className="text-4xl font-black text-foreground">{count}</span>
+      </div>
+      <p className="px-6 pb-6 text-sm text-muted-foreground">{subtitle}</p>
 
-        {/* Carousel */}
-        <div
-          ref={scrollRef}
-          onScroll={handleScroll}
-          className="flex snap-x snap-mandatory overflow-x-auto [&::-webkit-scrollbar]:hidden"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {items.map((item, index) => (
-            <div key={index} className="w-full shrink-0 snap-start px-6">
-              <ActionCard {...item} />
-            </div>
+      {/* Carousel */}
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="flex snap-x snap-mandatory overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {items.map((item, index) => (
+          <div key={index} className="w-full shrink-0 snap-start px-6">
+            <ActionCard {...item} />
+          </div>
+        ))}
+      </div>
+
+      {/* Dots */}
+      {items.length > 1 && (
+        <div className="flex items-center justify-center gap-2 pt-4 pb-2">
+          {items.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => scrollToIndex(index)}
+              className={cn(
+                "size-2.5 cursor-pointer rounded-full transition-colors",
+                index === activeIndex
+                  ? "bg-foreground"
+                  : "bg-muted-foreground/30",
+              )}
+            />
           ))}
         </div>
+      )}
 
-        {/* Dots */}
-        {items.length > 1 && (
-          <div className="flex items-center justify-center gap-2 pt-4 pb-2">
-            {items.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => scrollToIndex(index)}
-                className={cn(
-                  "size-2.5 cursor-pointer rounded-full transition-colors",
-                  index === activeIndex
-                    ? "bg-foreground"
-                    : "bg-muted-foreground/30",
-                )}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Show More */}
-        {onShowMore && (
-          <button
-            onClick={onShowMore}
-            className="flex w-full cursor-pointer flex-col items-center gap-1 pt-2 pb-6 text-sm font-medium text-foreground transition-colors hover:text-foreground/70"
-          >
-            {showMoreLabel}
-            <ChevronDown className="size-5" />
-          </button>
-        )}
+      {/* Show More */}
+      {onShowMore && (
+        <button
+          onClick={onShowMore}
+          className="flex w-full cursor-pointer flex-col items-center gap-1 pt-2 pb-6 text-sm font-medium text-foreground transition-colors hover:text-foreground/70"
+        >
+          {showMoreLabel}
+          <ChevronDown className="size-5" />
+        </button>
+      )}
     </div>
   );
 }
